@@ -153,7 +153,13 @@ nav a:hover{color:var(--bone)}
 .group>h3{text-align:center;font:400 clamp(2.6rem,6vw,3.4rem)/1 var(--fraktur);margin-bottom:.4rem}
 .group>.orn{width:11rem;margin:0 auto 2.2rem;opacity:.65}
 .cards{display:grid;gap:1.4rem;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr))}
-#coverCards{grid-template-columns:repeat(auto-fit,minmax(17rem,22rem));justify-content:center}
+#coverCards,#dealCards{grid-template-columns:repeat(auto-fit,minmax(17rem,22rem));justify-content:center}
+#dealCards .card{min-height:31rem}
+.dealnote{margin:1rem 0 .4rem;padding:.8rem 1rem;border:1px solid var(--blood-hi);background:rgba(125,20,32,.28);text-align:left}
+.dealnote b{display:block;color:#fff;font-size:1.1rem}
+.dealnote span{display:block;color:var(--bone);font-size:1rem;margin-top:.15rem}
+.dealnote .row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem}
+.dealnote .row .btn{padding:.45rem .9rem;font-size:1rem;min-height:0}
 .card{position:relative;isolation:isolate;display:flex;flex-direction:column;text-align:center;padding:4.4rem 3.3rem 4.3rem;min-height:28rem}
 .card>.fr{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;opacity:.85}
 .card::before{content:"";position:absolute;inset:1.9rem 1.8rem;z-index:-2;background:rgba(5,5,5,.85)}
@@ -425,6 +431,10 @@ select{width:100%;min-height:3rem;padding:.5rem .8rem;background:var(--ink);colo
       <h2 id="prices-title">Prices</h2>
       <p>US dollars. One payment, no subscription.</p>
     </div>
+    <div class="group" id="deals">
+      <h3>Deals</h3><img class="orn" src="divider.webp" alt="" aria-hidden="true">
+      <div class="cards" id="dealCards"></div>
+    </div>
     <div class="group">
       <h3>Covers</h3><img class="orn" src="divider.webp" alt="" aria-hidden="true">
       <div class="cards" id="coverCards"></div>
@@ -432,10 +442,6 @@ select{width:100%;min-height:3rem;padding:.5rem .8rem;background:var(--ink);colo
     <div class="group">
       <h3>Beats</h3><img class="orn" src="divider.webp" alt="" aria-hidden="true">
       <div class="cards" id="beatCards"></div>
-    </div>
-    <div class="group" id="deals">
-      <h3>Deals</h3><img class="orn" src="divider.webp" alt="" aria-hidden="true">
-      <div class="cards" id="dealCards"></div>
     </div>
   </div>
 </section>
@@ -703,6 +709,15 @@ function payBlock(total, was, subject, text, quote, url) {
   return box;
 }
 
+function dealNote() {
+  const n = el("div", "dealnote");
+  n.append(el("b", null, "Gift: buy 2 beats, get the 3rd free"), el("span", null, "3 MP3 beats for $" + THREE_FOR_TWO + " (instead of $" + (LICENSES[0].price * 3) + "). Or a beat + a ready-made cover for $" + BEAT_COVER + "."));
+  const r = el("div", "row");
+  [["3 beats for $" + THREE_FOR_TWO, "three"], ["Beat + cover $" + BEAT_COVER, "cover"]].forEach(([t, k]) => {
+    const b = el("button", "btn ghost", t); b.type = "button"; b.addEventListener("click", () => { dlg.close(); openDeal(k); }); r.append(b);
+  });
+  n.append(r); return n;
+}
 function openBeat(beat, pick) {
   head(beat ? beat.title : "Beat license", "Choose how you will use the beat");
   let chosenBeat = beat;
@@ -724,7 +739,7 @@ function openBeat(beat, pick) {
   const dyn = el("div"); body.append(dyn);
   function draw() {
     const l = LICENSES.find(x => x.id === body.querySelector('input[name="lic"]:checked').value);
-    dyn.innerHTML = ""; dyn.append(rulesBox(l.name + " rules", l.rules));
+    dyn.innerHTML = ""; if (!l.quote) dyn.append(dealNote()); dyn.append(rulesBox(l.name + " rules", l.rules));
     const total = l.price;
     const name = chosenBeat ? chosenBeat.title : "";
     dyn.append(payBlock(total, 0, l.name + (name ? ": " + name : ""),
@@ -773,7 +788,7 @@ function openCover(cover) {
   head(cover.title || "Cover", "Ready-made cover, sold once");
   if (cover && cover.src) { const im = el("img"); im.src = cover.src; im.alt = ""; dlg.style.width = "min(100% - 1.5rem,50rem)"; im.style.cssText = "display:block;width:min(100%,44rem);aspect-ratio:1;object-fit:cover;margin:1rem auto 0;border:1px solid var(--rule-hi)"; body.append(im); }
   body.append(el("div", null)); body.lastChild.style.height = "1rem";
-  body.append(rulesBox("What you get", COVER_RULES));
+  body.append(dealNote()); body.append(rulesBox("What you get", COVER_RULES));
   const dyn = el("div"); body.append(dyn);
   const what = cover.title || "ready-made cover";
   function draw() {
