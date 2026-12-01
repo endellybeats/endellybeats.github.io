@@ -205,11 +205,6 @@ footer p{margin-top:-2rem;position:relative}
 #barTime{color:var(--ash);font-size:1rem;font-variant-numeric:tabular-nums}
 body.playing{padding-bottom:4.4rem}
 
-$("dealCards").append(
-  card({ name:"3 beats, pay for 2", price:THREE_FOR_TWO, was:LICENSES[0].price * 3, promo:true, ribbon:"Gift", points:["Pick any 3 beats, MP3 lease each","The third beat is a gift","Files come by email within 24 hours"], cta:"Pick 3 beats", go:() => openDeal("three") }),
-  card({ name:"Beat + cover", price:BEAT_COVER, was:LICENSES[0].price + COVER_PRICE, promo:true, points:["MP3 lease of any beat","Plus one ready-made cover","Files come by email within 24 hours"], cta:"Pick beat and cover", go:() => openDeal("cover") })
-);
-
 /* dialogs */
 dialog{border:1px solid var(--rule-hi);outline:1px solid var(--rule);outline-offset:-8px;background:var(--soot) url(paper.webp) center/cover;background-blend-mode:soft-light;color:var(--bone);padding:0;width:min(100% - 1.5rem,35rem);max-height:calc(100svh - 2rem)}
 dialog::backdrop{background:rgba(0,0,0,.85)}
@@ -667,6 +662,11 @@ $("coverCards").append(
 );
 LICENSES.forEach(l => $("beatCards").append(card({ name:l.name, price:l.price, from:l.from, points:l.rules.slice(0, 3), cta:l.quote ? "Get a quote" : "Buy " + l.name, ghost:l.quote, go:() => openBeat(null, l.id) })));
 $("beatCards").append(card({ name:"Custom beat", price:CUSTOM_BEAT_FROM, from:true, points:["Made from your references","Fill in a short form, all by email","I reply with the exact price"], cta:"Fill in the form", go:() => openForm("beat") }));
+
+$("dealCards").append(
+  card({ name:"3 beats, pay for 2", price:THREE_FOR_TWO, was:LICENSES[0].price * 3, promo:true, ribbon:"Gift", points:["Pick any 3 beats, MP3 lease each","The third beat is a gift","Files come by email within 24 hours"], cta:"Pick 3 beats", go:() => openDeal("three") }),
+  card({ name:"Beat + cover", price:BEAT_COVER, was:LICENSES[0].price + COVER_PRICE, promo:true, points:["MP3 lease of any beat","Plus one ready-made cover","Files come by email within 24 hours"], cta:"Pick beat and cover", go:() => openDeal("cover") })
+);
 
 /* dialogs */
 const dlg = $("order"), body = $("orderBody");
