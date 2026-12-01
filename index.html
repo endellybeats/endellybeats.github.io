@@ -142,6 +142,8 @@ nav a:hover{color:var(--bone)}
 .empty a{color:var(--bone)}
 .beats .note{text-align:center;color:var(--ash);font-style:italic;margin-top:1.4rem;font-size:1.08rem}
 
+.deal{display:block;margin:1.4rem auto 0;max-width:36rem;padding:.7rem 1.2rem;border:1px solid var(--rule-hi);color:var(--bone);text-align:center;text-decoration:none;background:rgba(0,0,0,.35)}
+.deal b{font-weight:600}
 /* prices */
 .prices{background:var(--soot);border-block:1px solid var(--rule)}
 .prices .tex{inset:0;background:url(paper.webp) center/cover;opacity:.07}
@@ -202,6 +204,11 @@ footer p{margin-top:-2rem;position:relative}
 #seek{width:100%;accent-color:var(--blood-hi);height:1.6rem}
 #barTime{color:var(--ash);font-size:1rem;font-variant-numeric:tabular-nums}
 body.playing{padding-bottom:4.4rem}
+
+$("dealCards").append(
+  card({ name:"3 beats, pay for 2", price:THREE_FOR_TWO, was:LICENSES[0].price * 3, promo:true, ribbon:"Gift", points:["Pick any 3 beats, MP3 lease each","The third beat is a gift","Files come by email within 24 hours"], cta:"Pick 3 beats", go:() => openDeal("three") }),
+  card({ name:"Beat + cover", price:BEAT_COVER, was:LICENSES[0].price + COVER_PRICE, promo:true, points:["MP3 lease of any beat","Plus one ready-made cover","Files come by email within 24 hours"], cta:"Pick beat and cover", go:() => openDeal("cover") })
+);
 
 /* dialogs */
 dialog{border:1px solid var(--rule-hi);outline:1px solid var(--rule);outline-offset:-8px;background:var(--soot) url(paper.webp) center/cover;background-blend-mode:soft-light;color:var(--bone);padding:0;width:min(100% - 1.5rem,35rem);max-height:calc(100svh - 2rem)}
@@ -368,6 +375,7 @@ select{width:100%;min-height:3rem;padding:.5rem .8rem;background:var(--ink);colo
       <a class="btn ghost" href="#beats">Listen to beats</a>
     </div>
     <p class="how">Listen, press Buy, pay on Ko-fi. Your files arrive right after payment.</p>
+    <a class="deal" href="#deals"><b>Buy 2 beats, get the 3rd free.</b> Beat + cover for $35.</a>
   </div>
 </section>
 
@@ -430,6 +438,10 @@ select{width:100%;min-height:3rem;padding:.5rem .8rem;background:var(--ink);colo
       <h3>Beats</h3><img class="orn" src="divider.webp" alt="" aria-hidden="true">
       <div class="cards" id="beatCards"></div>
     </div>
+    <div class="group" id="deals">
+      <h3>Deals</h3><img class="orn" src="divider.webp" alt="" aria-hidden="true">
+      <div class="cards" id="dealCards"></div>
+    </div>
   </div>
 </section>
 
@@ -448,6 +460,7 @@ select{width:100%;min-height:3rem;padding:.5rem .8rem;background:var(--ink);colo
       <details><summary>Which license do I need?</summary><p>For a first release with a small audience, the MP3 or WAV lease is enough. If you plan lots of streams, paid videos or live shows, take Unlimited. If you want the beat to be only yours, ask for Exclusive. The rules for each license are shown when you press Buy, and the license choice is made in the shop.</p></details>
       <details><summary>Can someone else buy the same cover?</summary><p>No. Each ready-made cover is sold once and then removed from the site.</p></details>
       <details><summary>How do custom orders work?</summary><p>Press "Fill in the form" under Custom cover or Custom beat and describe what you need. I reply by email with the price and a PayPal link. Drafts, changes and final files all come by email.</p></details>
+      <details><summary>How does the 3 for 2 deal work?</summary><p>Pick any three beats. You pay for two MP3 leases and the third is a gift with the same MP3 lease rules. After you pay, send me your three picks and the files arrive by email within 24 hours. The same goes for the beat + cover deal.</p></details>
       <details><summary>How do I pay?</summary><p>Payments go through Ko-fi, with PayPal or a card. You do not need an account on this site.</p></details>
       <details><summary>Something is wrong with my file.</summary><p>Write to me with your order details and I will send a new one.</p></details>
     </div>
@@ -530,13 +543,16 @@ const BEATS = [
   {title:"sick", file:"sick.mp3", img:"t-sick.jpg", url:"https://ko-fi.com/s/a639f48940"},
   {title:"spooky", file:"spooky.mp3", img:"t-spooky.jpg", url:"https://ko-fi.com/s/fcea10993b"}
 ];
-const COVER_PRICE = 39;          // ready-made cover alone
+const COVER_PRICE = 29;          // ready-made cover alone
 const CUSTOM_COVER_PRICE = 66;   // cover made to order
 const CUSTOM_BEAT_FROM = 150;    // beat made to order, starting price
+const THREE_FOR_TWO = 34;        // 3 MP3 leases, pay for 2 (2 x 17)
+const BEAT_COVER = 35;           // 1 MP3 lease + 1 ready-made cover
+const BUNDLES = { three:{url:""}, cover:{url:""} };   // fill with the Ko-fi bundle links
 const LICENSES = [
-  { id:"mp3", name:"MP3 lease", price:29, rules:["MP3 file, one short producer tag","Up to 200,000 streams on all platforms","One music video, monetization allowed","Credit in the title: (prod. endelly)","Not exclusive: others can lease the same beat","You may not resell or give away the beat"] },
-  { id:"wav", name:"WAV lease", price:55, rules:["WAV and MP3 files, one short producer tag","Up to 500,000 streams on all platforms","Monetized videos and live shows","Credit in the title: (prod. endelly)","Not exclusive: others can lease the same beat","You may not resell or give away the beat"] },
-  { id:"unl", name:"Unlimited", price:110, rules:["WAV and MP3 files, one short producer tag","Unlimited streams and sales","Monetized videos and live shows","Credit in the title: (prod. endelly)","Not exclusive: others can lease the same beat","You may not resell or give away the beat"] },
+  { id:"mp3", name:"MP3 lease", price:17, rules:["MP3 file, one short producer tag","Up to 200,000 streams on all platforms","One music video, monetization allowed","Credit in the title: (prod. endelly)","Not exclusive: others can lease the same beat","You may not resell or give away the beat"] },
+  { id:"wav", name:"WAV lease", price:34, rules:["WAV and MP3 files, one short producer tag","Up to 500,000 streams on all platforms","Monetized videos and live shows","Credit in the title: (prod. endelly)","Not exclusive: others can lease the same beat","You may not resell or give away the beat"] },
+  { id:"unl", name:"Unlimited", price:61, rules:["WAV and MP3 files, one short producer tag","Unlimited streams and sales","Monetized videos and live shows","Credit in the title: (prod. endelly)","Not exclusive: others can lease the same beat","You may not resell or give away the beat"] },
   { id:"ex",  name:"Exclusive", price:300, from:true, quote:true, rules:["Everything in Unlimited, plus stems (separate tracks)","The beat is removed from the store for good","Nobody else can buy it after you","A written contract is signed before delivery","Price depends on the beat, from $300"] }
 ];
 const COVER_RULES = ["Clean 3000 x 3000 px image, no watermark","Full rights to use it anywhere: streaming, YouTube, social media, merch, commercial releases","Delivered instantly after payment","Sold once, then removed from the shop","You may not resell the cover as artwork"];
@@ -713,6 +729,42 @@ function openBeat(beat, pick) {
     const name = chosenBeat ? chosenBeat.title : "";
     dyn.append(payBlock(total, 0, l.name + (name ? ": " + name : ""),
       "Beat: " + name + "\nLicense: " + l.name + "\nYour artist name: \n", l.quote, chosenBeat && chosenBeat.url));
+  }
+  draw(); dlg.showModal();
+}
+
+function dealPay(total, subject, text, url) {
+  if (url) {
+    const box = payBlock(total, 0, subject, text, false, url);
+    box.append(el("p", "d-note", "Pay first, then press Ask me a question to send me your picks. Files arrive by email within 24 hours."));
+    return box;
+  }
+  const box = el("div");
+  const t = el("div", "total"); t.append(el("span", null, "Total"));
+  const s = el("span", "sum"); s.textContent = "$" + total; t.append(s); box.append(t);
+  const go = el("div", "d-go"); const e = el("a", "btn", "Email me to order"); e.href = mailTo(subject, text); go.append(e); box.append(go);
+  box.append(el("p", "d-note", "Send the email with your picks. I reply with a PayPal link and the files come by email."));
+  return box;
+}
+function openDeal(kind) {
+  const three = kind === "three";
+  head(three ? "3 beats, pay for 2" : "Beat + cover", three ? "MP3 lease for three beats. The third one is a gift." : "MP3 lease of one beat plus one ready-made cover.");
+  const beatNames = BEATS.filter(b => !b.sold).map(b => b.title);
+  const coverNames = COVERS.filter(c => c.src && !c.sold).map(c => c.title);
+  const picks = [];
+  function mk(label, list, idx) {
+    body.append(el("label", "d-label", label));
+    const sel = el("select"); list.forEach(t => { const o = el("option", null, t); o.value = t; sel.append(o); });
+    sel.selectedIndex = Math.min(idx, list.length - 1); sel.addEventListener("change", draw); body.append(sel); picks.push(sel);
+  }
+  if (three) { mk("Beat 1", beatNames, 0); mk("Beat 2", beatNames, 1); mk("Beat 3 (free)", beatNames, 2); }
+  else { mk("Beat", beatNames, 0); mk("Cover", coverNames, 0); }
+  const dyn = el("div"); body.append(dyn);
+  function draw() {
+    const v = picks.map(p => p.value);
+    const list = three ? v.map((x, i) => "Beat " + (i + 1) + ": " + x).join("\n") : "Beat: " + v[0] + "\nCover: " + v[1];
+    dyn.innerHTML = ""; dyn.append(rulesBox("MP3 lease rules", LICENSES[0].rules));
+    dyn.append(dealPay(three ? THREE_FOR_TWO : BEAT_COVER, (three ? "3 beats deal: " : "Beat + cover: ") + v.join(", "), list + "\nLicense: MP3 lease\nYour artist name: \n", BUNDLES[kind].url));
   }
   draw(); dlg.showModal();
 }
